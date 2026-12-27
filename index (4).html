@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Computed Tomography (CT)</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a1628;--teal:#0e7490;--teal-light:#22d3ee;--red:#ef4444;--green:#10b981;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--navy);min-height:100vh;overflow-x:hidden;padding-bottom:80px;}
+.bg-orbs{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.18;animation:drift 12s ease-in-out infinite alternate;}
+.orb1{width:500px;height:500px;background:#0e7490;top:-100px;left:-100px;}
+.orb2{width:400px;height:400px;background:#0f766e;top:40%;right:-80px;animation-delay:3s;}
+.orb3{width:300px;height:300px;background:#1d4ed8;bottom:10%;left:20%;animation-delay:6s;}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,40px) scale(1.08)}}
+.sticky{position:fixed;top:0;left:0;right:0;z-index:999;background:rgba(10,22,40,.92);backdrop-filter:blur(16px);border-bottom:1px solid rgba(14,116,144,.3);padding:10px 20px;}
+.sticky-inner{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.pill{padding:5px 14px;border-radius:20px;font-size:.8em;font-weight:600;white-space:nowrap;}
+.pill-q{background:rgba(255,255,255,.1);color:#e2e8f0;border:1px solid rgba(255,255,255,.2);}
+.pill-c{background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid #10b981;}
+.pill-w{background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid #ef4444;}
+.pill-p{background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid #f59e0b;}
+.pill-t{background:rgba(34,211,238,.12);color:#67e8f9;border:1px solid rgba(34,211,238,.4);font-variant-numeric:tabular-nums;}
+.hbtns{margin-inline-start:auto;display:flex;gap:6px;}
+.hbtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#e2e8f0;border-radius:20px;padding:5px 14px;font-size:.8em;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+.hbtn:hover{background:rgba(255,255,255,.18);}
+.prog-wrap{flex-basis:100%;background:rgba(255,255,255,.1);border-radius:8px;height:5px;overflow:hidden;}
+.prog-fill{background:linear-gradient(90deg,var(--teal),var(--teal-light));height:100%;border-radius:8px;transition:width .5s;}
+#startScreen{position:relative;z-index:1;max-width:700px;margin:60px auto 0;padding:20px;}
+.start-card{background:rgba(255,255,255,.05);backdrop-filter:blur(20px);border:1px solid rgba(14,116,144,.4);border-radius:24px;padding:44px 40px;box-shadow:0 40px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);}
+.cross-icon{font-size:3.5em;display:block;text-align:center;margin-bottom:14px;animation:pulse-icon 3s ease-in-out infinite;}
+@keyframes pulse-icon{0%,100%{transform:scale(1);filter:drop-shadow(0 0 15px rgba(34,211,238,.4))}50%{transform:scale(1.06);filter:drop-shadow(0 0 30px rgba(34,211,238,.8))}}
+.start-card h1{font-family:'Playfair Display',serif;font-size:2.2em;font-weight:900;color:#fff;text-align:center;margin-bottom:6px;}
+.subtitle{text-align:center;color:var(--teal-light);font-size:.95em;margin-bottom:4px;opacity:.85;}
+.by-line{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 28px;}
+.by-line::before,.by-line::after{content:"";flex:1;max-width:70px;height:1px;background:linear-gradient(90deg,transparent,rgba(34,211,238,.7));}
+.by-line::after{background:linear-gradient(270deg,transparent,rgba(34,211,238,.7));}
+.by-line .by{color:#94a3b8;font-size:.85em;font-weight:500;letter-spacing:.25em;text-transform:uppercase;}
+.by-line .name{font-family:'Playfair Display',serif;font-size:1.9em;font-weight:900;letter-spacing:.03em;background:linear-gradient(135deg,#ffffff 0%,#22d3ee 60%,#0e7490 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 12px rgba(34,211,238,.45));}
+.section-label{color:#94a3b8;font-size:.8em;font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;}
+.filter-group{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;}
+.filter-btn{padding:7px 16px;border-radius:20px;cursor:pointer;font-size:.85em;font-weight:500;transition:all .2s;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:#94a3b8;font-family:'DM Sans',sans-serif;}
+.filter-btn:hover{border-color:var(--teal-light);color:var(--teal-light);background:rgba(34,211,238,.08);}
+.filter-btn.active{background:linear-gradient(135deg,rgba(14,116,144,.5),rgba(34,211,238,.2));border-color:var(--teal-light);color:var(--teal-light);box-shadow:0 0 14px rgba(34,211,238,.2);}
+.toggles{display:flex;flex-direction:column;gap:10px;margin-bottom:24px;}
+.tg{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);cursor:pointer;color:#cbd5e1;font-size:.92em;transition:border-color .2s,background .2s;}
+.tg:hover{border-color:rgba(34,211,238,.5);}
+.tg strong{display:block;color:#fff;font-weight:600;}
+.tg small{color:#94a3b8;font-size:.85em;}
+.tg input{position:absolute;opacity:0;pointer-events:none;}
+.tg .sw{width:46px;height:26px;border-radius:13px;background:rgba(255,255,255,.18);position:relative;flex-shrink:0;transition:background .2s;}
+.tg .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;}
+.tg input:checked+.sw{background:linear-gradient(135deg,var(--teal),var(--teal-light));}
+.tg input:checked+.sw::after{transform:translateX(20px);}
+.tg input:focus-visible+.sw{outline:3px solid var(--teal-light);outline-offset:2px;}
+.tg:has(input:checked){border-color:var(--teal-light);background:rgba(34,211,238,.08);}
+.start-info{color:#64748b;font-size:.9em;text-align:center;margin-bottom:22px;}
+.start-info span{color:var(--teal-light);font-weight:700;}
+.resume-box{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;border-radius:14px;background:rgba(245,158,11,.12);border:1px solid #f59e0b;color:#fde68a;font-size:.9em;margin-bottom:22px;}
+.resume-box button{padding:7px 16px;border-radius:20px;border:0;cursor:pointer;font-weight:700;font-family:'DM Sans',sans-serif;}
+.resume-box .go{background:#f59e0b;color:#1c1203;}
+.resume-box .no{background:rgba(255,255,255,.12);color:#fde68a;margin-inline-start:6px;}
+.btn-start{width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;font-size:1.1em;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .25s;box-shadow:0 8px 30px rgba(14,116,144,.5);}
+.btn-start:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(14,116,144,.6);}
+#quizWrapper{display:none;padding-top:95px;position:relative;z-index:1;}
+.sec-hdr{max-width:860px;margin:30px auto 4px;padding:0 18px;display:flex;align-items:center;gap:14px;scroll-margin-top:calc(var(--sh,110px) + 4px);}
+.sec-hdr .line{flex:1;height:1px;background:linear-gradient(90deg,rgba(14,116,144,.5),transparent);}
+.sec-hdr .line.r{background:linear-gradient(270deg,rgba(14,116,144,.5),transparent);}
+.sec-hdr .lbl{color:var(--teal-light);font-size:.78em;font-weight:700;text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;background:rgba(14,116,144,.2);border:1px solid rgba(14,116,144,.4);padding:4px 14px;border-radius:20px;}
+.q-card{max-width:860px;margin:16px auto;padding:26px 30px;background:rgba(255,255,255,.97);border-radius:20px;box-shadow:0 8px 40px rgba(0,0,0,.3);border-left:5px solid rgba(14,116,144,.3);transition:border-color .35s;animation:slideIn .3s ease both;scroll-margin-top:calc(var(--sh,110px) + 8px);}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.q-card.answered-correct{border-left-color:var(--green);}
+.q-card.answered-wrong{border-left-color:var(--red);}
+.q-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.q-num{background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;min-width:36px;height:36px;padding:0 10px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85em;flex-shrink:0;}
+.cat-tag{background:linear-gradient(135deg,#0e7490,#0891b2);color:#fff;padding:3px 12px;border-radius:20px;font-size:.72em;font-weight:600;}
+.type-tag{background:#f1f5f9;color:#475569;padding:3px 12px;border-radius:20px;font-size:.72em;font-weight:600;border:1px solid #cbd5e1;}
+.q-fig{border-left:4px solid var(--teal);background:#ecfeff;color:#155e75;padding:10px 14px;border-radius:0 10px 10px 0;margin-bottom:14px;font-size:.9em;line-height:1.6;}
+.q-fig b{display:block;font-size:.8em;margin-bottom:2px;}
+.q-img{display:block;max-width:100%;max-height:340px;margin:0 auto 14px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;padding:6px;}
+.q-text{font-size:1.05em;font-weight:600;color:#0f172a;line-height:1.6;margin-bottom:16px;}
+.opts{display:flex;flex-direction:column;gap:9px;}
+.opt{padding:12px 18px;border:2px solid #e2e8f0;border-radius:12px;cursor:pointer;font-size:.95em;text-align:left;background:#fff;color:#334155;transition:all .18s;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:10px;}
+.opt::before{content:attr(data-letter);width:28px;height:28px;border-radius:50%;background:#f1f5f9;border:2px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:.8em;font-weight:700;color:#64748b;flex-shrink:0;transition:all .18s;}
+.opt:hover:not(:disabled){border-color:var(--teal);background:#f0fdfa;transform:translateX(5px);}
+.opt:hover:not(:disabled)::before{background:var(--teal);border-color:var(--teal);color:#fff;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#065f46;font-weight:600;}
+.opt.correct::before{background:var(--green);border-color:var(--green);color:#fff;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#7f1d1d;}
+.opt.wrong::before{background:var(--red);border-color:var(--red);color:#fff;}
+.opt:disabled{cursor:default;}
+.opt .otxt{flex:1;display:block;}
+.opt.correct .tr-o{color:#047857;}.opt.wrong .tr-o{color:#991b1b;}
+.q-feedback{margin-top:14px;padding:12px 16px;border-radius:12px;font-size:.88em;line-height:1.7;display:none;}
+.q-feedback.correct{background:#f0fdf4;border-left:4px solid var(--green);color:#065f46;}
+.q-feedback.wrong{background:#fef2f2;border-left:4px solid var(--red);color:#7f1d1d;}
+.tr-q,.tr-o{display:none;direction:rtl;text-align:right;}
+.tr-q{background:#fffbeb;border-right:4px solid #f59e0b;color:#78350f;padding:8px 12px;border-radius:10px 0 0 10px;margin:-6px 0 14px;font-size:.92em;line-height:1.7;font-weight:500;}
+.tr-o{color:#64748b;font-size:.88em;font-weight:400;margin-top:1px;}
+body[data-trq="1"] .tr-q{display:block;}
+body[data-tro="1"] .tr-o{display:block;}
+.tabsrow{flex-basis:100%;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;}
+.tabsrow::-webkit-scrollbar{display:none;}
+.stab{padding:4px 12px;border-radius:16px;font-size:.75em;font-weight:600;white-space:nowrap;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:#94a3b8;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.stab.active{background:rgba(34,211,238,.18);border-color:var(--teal-light);color:var(--teal-light);}
+.stab.warn{border-color:rgba(245,158,11,.5);color:#fcd34d;}
+.submit-wrap{max-width:860px;margin:26px auto;text-align:center;padding:0 20px;}
+.btn-submit{padding:16px 70px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;font-size:1.1em;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;box-shadow:0 8px 30px rgba(14,116,144,.5);}
+.btn-submit:hover{transform:translateY(-3px);}
+.btn-submit.locked{opacity:.55;}
+.submit-hint{color:#94a3b8;font-size:.85em;margin-top:10px;}
+.un-panel{max-width:860px;margin:26px auto 0;padding:18px 20px;border-radius:18px;background:rgba(245,158,11,.1);border:1px solid #f59e0b;color:#fde68a;text-align:right;}
+.un-panel.flash{animation:flash .6s 2;}
+@keyframes flash{50%{background:rgba(245,158,11,.38);}}
+.un-title{font-weight:600;margin-bottom:6px;}
+.un-grp{font-size:.8em;color:#fbbf24;font-weight:700;margin:12px 0 6px;}
+.un-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.un-chip{padding:5px 12px;border-radius:14px;border:1px solid #f59e0b;background:rgba(245,158,11,.15);color:#fde68a;font-size:.85em;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.un-chip:hover{background:#f59e0b;color:#1c1203;}
+#mapOv{position:fixed;inset:0;background:rgba(5,10,25,.75);z-index:1200;display:none;align-items:flex-end;justify-content:center;}
+#mapSheet{background:#0f1f3a;border:1px solid rgba(14,116,144,.5);border-radius:20px 20px 0 0;width:100%;max-width:860px;max-height:80vh;overflow:auto;padding:20px;color:#e2e8f0;}
+.mhead{display:flex;justify-content:space-between;align-items:center;font-size:1.05em;}
+.mleg{display:flex;gap:14px;font-size:.8em;color:#94a3b8;margin:8px 0;}
+.mgrp{color:var(--teal-light);font-size:.8em;font-weight:700;margin:14px 0 8px;}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;}
+.mcell{height:42px;border-radius:10px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#cbd5e1;font-weight:700;cursor:pointer;font-family:inherit;}
+.mcell.ok{background:rgba(16,185,129,.25);border-color:#10b981;color:#6ee7b7;}
+.mcell.no{background:rgba(239,68,68,.25);border-color:#ef4444;color:#fca5a5;}
+#resultsBox{max-width:860px;margin:24px auto;padding:40px;background:rgba(255,255,255,.97);border-radius:24px;text-align:center;display:none;box-shadow:0 30px 80px rgba(0,0,0,.4);}
+#resultsBox h2{font-family:'Playfair Display',serif;color:var(--navy);font-size:2em;margin-bottom:8px;}
+.score-ring{width:160px;height:160px;margin:20px auto;position:relative;}
+.score-ring svg{transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:#e2e8f0;stroke-width:12;}
+.ring-fg{fill:none;stroke:url(#rg);stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1);}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.score-center .big{font-size:2.4em;font-weight:900;color:var(--navy);font-family:'Playfair Display',serif;}
+.score-center .small{font-size:.8em;color:#64748b;}
+.result-msg{font-size:1.05em;color:#475569;margin:10px 0 24px;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+.stat-card{border-radius:16px;padding:16px 6px;}
+.stat-card.c{background:#f0fdf4;border:2px solid #10b981;}
+.stat-card.w{background:#fef2f2;border:2px solid #ef4444;}
+.stat-card.p{background:#fffbeb;border:2px solid #f59e0b;}
+.stat-card.t{background:#ecfeff;border:2px solid #22d3ee;}
+.stat-card .num{font-size:1.8em;font-weight:900;font-family:'Playfair Display',serif;}
+.stat-card.c .num{color:#10b981;}.stat-card.w .num{color:#ef4444;}.stat-card.p .num{color:#f59e0b;}.stat-card.t .num{color:#0891b2;}
+.stat-card .lbl{font-size:.8em;color:#64748b;margin-top:4px;}
+.btn-re,.btn-home,.btn-wrong{width:100%;padding:14px;border:none;border-radius:14px;font-size:1.05em;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;margin-bottom:10px;transition:all .2s;}
+.btn-re{background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;}
+.btn-wrong{background:linear-gradient(135deg,#dc2626,#ef4444);color:#fff;}
+.btn-home{background:#f1f5f9;color:#475569;}
+.btn-re:hover,.btn-wrong:hover{transform:translateY(-2px);}.btn-home:hover{background:#e2e8f0;}
+.review-section{text-align:left;margin-top:24px;}
+.review-section h3{color:var(--navy);font-size:1.1em;margin-bottom:14px;font-family:'Playfair Display',serif;}
+.rev-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.rf{padding:6px 14px;border-radius:16px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-weight:600;font-size:.85em;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.rf.active{background:var(--navy);border-color:var(--navy);color:#fff;}
+.rev-item{padding:14px 16px;border-radius:12px;margin-bottom:10px;font-size:.88em;line-height:1.6;}
+.rev-item.wrong{background:#fef2f2;border-left:4px solid var(--red);}
+.rev-item.right{background:#f0fdf4;border-left:4px solid var(--green);}
+.rev-item .rt{font-weight:700;margin-bottom:5px;color:#1e293b;}
+.rev-item .exp{color:#64748b;font-size:.9em;margin-top:5px;}
+.rev-item .yours{color:#b91c1c;font-weight:600;}
+.rev-item .right-ans{color:#047857;font-weight:600;}
+.rev-empty{color:#64748b;text-align:center;padding:14px;}
+button:focus-visible{outline:3px solid var(--teal-light);outline-offset:2px;}
+@media(max-width:600px){.start-card{padding:28px 20px}.start-card h1{font-size:1.7em}.q-card{padding:18px 14px;margin:12px 10px}#resultsBox{padding:24px 16px}.stats-grid{grid-template-columns:repeat(2,1fr)}.sticky{padding:8px 12px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-trq="0" data-tro="0">
+<div class="bg-orbs"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+
+<div class="sticky" id="stickyBar" style="display:none">
+  <div class="sticky-inner">
+    <div class="pill pill-q" id="sNum">0/0</div>
+    <div class="pill pill-c" id="sC">✅ 0</div>
+    <div class="pill pill-w" id="sW">❌ 0</div>
+    <div class="pill pill-p" id="sP">📊 0%</div>
+    <div class="pill pill-t" id="sT">⏱ 0:00</div>
+    <div class="hbtns"><button class="hbtn" id="trBtn" onclick="cycleTr()" aria-label="الترجمة">🌐</button><button class="hbtn" onclick="openMap()" aria-label="خريطة الأسئلة">🗺</button><button class="hbtn" onclick="goHome(true)" aria-label="الرئيسية">🏠</button></div>
+    <div class="tabsrow" id="tabsRow"></div>
+    <div class="prog-wrap"><div class="prog-fill" id="sFill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div id="startScreen">
+  <div class="start-card">
+    <span class="cross-icon">🩻</span>
+    <h1>Computed Tomography (CT)</h1>
+    <p class="subtitle">CT Machine · Hounsfield Units · Skull · Chest &amp; Abdomen · Liver · Pancreas · Contrast</p>
+    <p class="by-line"><span class="by">By</span><span class="name">Heba Zaki</span></p>
+    <div id="resumeBox"></div>
+    <p class="section-label">اختر القسم</p>
+    <div class="filter-group" id="catGroup"></div>
+    <p class="section-label">خيارات الاختبار</p>
+    <div class="toggles">
+      <label class="tg"><span><strong>🔀 لخبطة ترتيب الأسئلة</strong><small>Shuffle questions (داخل كل قسم)</small></span><input type="checkbox" id="shQ"><span class="sw"></span></label>
+      <label class="tg"><span><strong>🔁 لخبطة الاختيارات</strong><small>Shuffle answer choices</small></span><input type="checkbox" id="shO"><span class="sw"></span></label>
+      <label class="tg"><span><strong>🌐 ترجمة السؤال للعربي</strong><small>Translate the question</small></span><input type="checkbox" id="trQ"><span class="sw"></span></label>
+      <label class="tg"><span><strong>🔤 ترجمة الاختيارات للعربي</strong><small>Translate the answer choices</small></span><input type="checkbox" id="trO"><span class="sw"></span></label>
+    </div>
+    <p class="start-info">عدد الأسئلة: <span id="qCount">0</span></p>
+    <button class="btn-start" onclick="startQuiz()">ابدأ الاختبار ▶</button>
+  </div>
+</div>
+
+<div id="mapOv"><div id="mapSheet"></div></div>
+
+<div id="quizWrapper">
+  <div id="cardsContainer"></div>
+  <div class="submit-wrap">
+    <div class="un-panel" id="unPanel" style="display:none"></div>
+    <button class="btn-submit" id="submitBtn" onclick="showResults()" style="margin-top:22px">عرض النتيجة 🎯</button>
+    <p class="submit-hint" id="submitHint"></p>
+  </div>
+  <div id="resultsBox">
+    <h2>🎉 انتهى الاختبار!</h2>
+    <div class="score-ring">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#0e7490"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient></defs>
+        <circle class="ring-bg" cx="80" cy="80" r="64"/>
+        <circle class="ring-fg" id="ringFg" cx="80" cy="80" r="64" stroke-dasharray="402" stroke-dashoffset="402"/>
+      </svg>
+      <div class="score-center"><span class="big" id="rScore">0</span><span class="small">من <span id="rTotal">0</span></span></div>
+    </div>
+    <div class="result-msg" id="rMsg"></div>
+    <div class="stats-grid">
+      <div class="stat-card c"><div class="num" id="rC">0</div><div class="lbl">✅ صح</div></div>
+      <div class="stat-card w"><div class="num" id="rW">0</div><div class="lbl">❌ غلط</div></div>
+      <div class="stat-card p"><div class="num" id="rP">0%</div><div class="lbl">📊 النسبة</div></div>
+      <div class="stat-card t"><div class="num" id="rT">0:00</div><div class="lbl">⏱ الوقت</div></div>
+    </div>
+    <button class="btn-wrong" id="retryWrongBtn" onclick="retryWrong()">🎯 أعد الأسئلة الغلط فقط</button>
+    <button class="btn-re" onclick="startQuiz()">🔄 إعادة الاختبار</button>
+    <button class="btn-home" onclick="goHome()">🏠 الرئيسية</button>
+    <div class="review-section" id="reviewDiv"></div>
+  </div>
+</div>
+
+<script>
+const L=['A','B','C','D','E','F'];
+const CATS={"mcq": "📝 Choose the Correct Answer", "tf": "✔️ True / False"};
+const SHORT={"mcq":"MCQ","tf":"T / F"};
+const ALL_ORDER=["mcq", "tf"];
+const PFX={"mcq":"Q","tf":"T/F "};
+const TYPELBL={"mcq":"MCQ","tf":"True / False"};
+const ALL=[
+{"cat": "mcq", "n": 1, "q": "What was Sir Godfrey Hounsfield's profession?", "opts": ["Physicist", "Radiologist", "Surgeon", "Electrical engineer"], "c": 3, "exp": "كان مهندس كهرباء (electrical engineer) إنجليزي. (ص 1)"},
+{"cat": "mcq", "n": 2, "q": "Who shared the 1979 Nobel Prize with Hounsfield?", "opts": ["Raymond Damadian", "Allan MacLeod Cormack", "Wilhelm Roentgen", "Paul Lauterbur"], "c": 1, "exp": "تم تكريم الاثنين لتطويرهما X-ray CT. (ص 1)"},
+{"cat": "mcq", "n": 3, "q": "CT was formerly known as:", "opts": ["CAT scan (computed axial tomography)", "PET scan", "Sonography", "Fluoroscopy"], "c": 0, "exp": "CAT = computed axial tomography. (ص 1)"},
+{"cat": "mcq", "n": 4, "q": "The personnel who perform CT scans are called:", "opts": ["Sonographers only", "Pathologists", "Radiographers or radiology technologists", "Anesthetists"], "c": 2, "exp": "مذكور في المقدمة (introduction). (ص 1)"},
+{"cat": "mcq", "n": 5, "q": "CT images are produced from X-ray measurements using:", "opts": ["Sound echoes", "Reconstruction algorithms", "Radiofrequency pulses", "Gamma emission"], "c": 1, "exp": "القياسات المأخوذة من زوايا كثيرة تتم معالجتها بالكمبيوتر. (ص 1)"},
+{"cat": "mcq", "n": 6, "q": "The main factor that sometimes restricts the use of CT is:", "opts": ["Strong magnetic field", "Ultrasound heating", "Ionizing radiation", "Acoustic noise"], "c": 2, "exp": "الإشعاع المؤين (ionizing radiation) يمكن أن تكون له آثار ضارة. (ص 1)"},
+{"cat": "mcq", "n": 7, "q": "A patient with a pacemaker needs cross-sectional imaging and MRI is contraindicated. Which can be used?", "opts": ["High-field MRI", "None of these", "MRI with contrast", "CT"], "c": 3, "exp": "يمكن استخدام CT مع الغرسات المعدنية (metallic implants) وأجهزة pacemakers. (ص 1)"},
+{"cat": "mcq", "n": 8, "q": "Which of the following is part of the gantry assembly?", "opts": ["Positioning couch", "Doctor's monitors", "Keyboard and mouse", "Image archive console"], "c": 0, "exp": "الـ gantry يشمل: دعامة المريض (patient support)، و couch، والدعامات الميكانيكية (mechanical supports)، والغلاف (housing)، والأنبوبة (tube)، و detectors. (ص 2)"},
+{"cat": "mcq", "n": 9, "q": "The two types of CT detectors are:", "opts": ["Magnetic and acoustic", "Solid scintillation and gas filled", "Analog and optical", "Film and screen"], "c": 1, "exp": "مذكور في صفحة الـ detectors. (ص 3)"},
+{"cat": "mcq", "n": 10, "q": "Which material is used in solid scintillation detectors?", "opts": ["Bismuth germanium oxide", "Xenon", "Krypton", "Xenon + krypton"], "c": 0, "exp": "الاختيارات الثلاثة الأخرى عبارة عن غازات. (ص 3)"},
+{"cat": "mcq", "n": 11, "q": "Which gas, besides xenon, is used in gas-filled detectors?", "opts": ["Helium", "Oxygen", "Nitrogen", "Krypton"], "c": 3, "exp": "الغازات المذكورة: xenon أو krypton أو كلاهما. (ص 3)"},
+{"cat": "mcq", "n": 12, "q": "A multidetector-row scanner has:", "opts": ["No X-ray tube", "One long detector along the z-axis", "Multiple small detectors along the z-axis", "No collimator"], "c": 2, "exp": "الـ Single-slice CT فيه detector واحد طويل؛ أما MSCT ففيه detectors صغيرة كثيرة. (ص 4)"},
+{"cat": "mcq", "n": 13, "q": "In the detector-row diagram, what lies just below the X-ray tube and shapes the beam?", "opts": ["Monitor", "Patient couch", "Detector array", "Beam collimator"], "c": 3, "exp": "مكتوب عليه في الرسم \"beam collimators\". (ص 4)"},
+{"cat": "mcq", "n": 14, "q": "The master control center of the CT scanner is the:", "opts": ["Detector panel", "Couch", "Operating console", "Gantry"], "c": 2, "exp": "يُستخدم لإدخال كل عوامل الفحص (scan factors). (ص 5)"},
+{"cat": "mcq", "n": 15, "q": "How many different control consoles are described?", "opts": ["Two", "Four", "Three", "One"], "c": 0, "exp": "واحد للفني (technician) وواحد للدكتور. (ص 5)"},
+{"cat": "mcq", "n": 16, "q": "Which is controlled from the technician's console?", "opts": ["Surgical instruments", "Slice thickness and couch movement", "Magnetic field strength", "Transducer frequency"], "c": 1, "exp": "وكذلك عوامل radiological أخرى. (ص 5)"},
+{"cat": "mcq", "n": 17, "q": "The doctor's viewing console allows the doctor to:", "opts": ["Move the gantry housing", "Change the X-ray tube", "View and reformat images without interfering with the scanner", "Repair the detectors"], "c": 2, "exp": "الشريحة مكتوب فيها \"with interfering\"، ويبدو أنه خطأ مطبعي والمقصود \"without\". (ص 5)"},
+{"cat": "mcq", "n": 18, "q": "In the coronal images, which setting shows finer bone detail?", "opts": ["1.25 mm collimation", "5 mm collimation", "Both are identical", "Neither shows bone"], "c": 0, "exp": "الـ collimation الأرفع يعطي تفاصيل أكثر حدة. (ص 6)"},
+{"cat": "mcq", "n": 19, "q": "Comparing 0.5 mm with 7 mm brain slices, the 0.5 mm image appears:", "opts": ["Smoother (less noise)", "Grainier (more noise)", "Identical", "Completely black"], "c": 1, "exp": "يظهر ذلك في صور المقارنة: الشرائح الرفيعة (thin slices) تبدو أكثر تحبباً (grainier). (ص 7)"},
+{"cat": "mcq", "n": 20, "q": "On a mediastinal window, the lung fields appear:", "opts": ["Bright white", "The same as bone", "The same as the heart", "Black"], "c": 3, "exp": "تفاصيل الرئة تحتاج إلى lung window. (ص 8)"},
+{"cat": "mcq", "n": 21, "q": "HU range of white matter:", "opts": ["+65 to +95", "-30 to -70", "+20 to +30", "0"], "c": 2, "exp": "من جدول CT number. (ص 10)"},
+{"cat": "mcq", "n": 22, "q": "HU range of gray matter:", "opts": ["+65 to +95", "+1000", "-30 to -70", "+30 to +40"], "c": 3, "exp": "الـ Gray matter أكثف قليلاً من الـ white matter. (ص 10)"},
+{"cat": "mcq", "n": 23, "q": "HU range of acute hemorrhage (as in the table):", "opts": ["+65 to +95", "0 to +10", "+20 to +30", "-30 to -70"], "c": 0, "exp": "النزيف (hemorrhage) يظهر ساطعاً في brain CT. (ص 10)"},
+{"cat": "mcq", "n": 24, "q": "HU range of fat:", "opts": ["0", "-30 to -70", "+20 to +40", "-1000"], "c": 1, "exp": "الدهون (fat) لها قيمة سالبة. (ص 10)"},
+{"cat": "mcq", "n": 25, "q": "HU range of muscle:", "opts": ["+1000", "+20 to +40", "+65 to +95", "-30 to -70"], "c": 1, "exp": "من جدول CT number. (ص 10)"},
+{"cat": "mcq", "n": 26, "q": "Which has the LOWEST HU value?", "opts": ["Fat", "CSF", "White matter", "Air"], "c": 3, "exp": "Air = -1000. (ص 10)"},
+{"cat": "mcq", "n": 27, "q": "Which cranial bones are paired?", "opts": ["Frontal and occipital", "Frontal and ethmoid", "Parietal and temporal", "Sphenoid and ethmoid"], "c": 2, "exp": "عظام Parietal و temporal عظام مزدوجة (paired). (ص 17)"},
+{"cat": "mcq", "n": 28, "q": "Which cranial bone is unpaired?", "opts": ["Occipital", "Parietal", "Temporal", "None of them"], "c": 0, "exp": "العظام غير المزدوجة (unpaired): frontal و sphenoid و ethmoid و occipital. (ص 17)"},
+{"cat": "mcq", "n": 29, "q": "The most posterior cranial bone in the side view is the:", "opts": ["Sphenoid", "Ethmoid", "Frontal", "Occipital"], "c": 3, "exp": "هو يكوّن مؤخرة الجمجمة (skull). (ص 17)"},
+{"cat": "mcq", "n": 30, "q": "Air inside the trachea appears on CT as:", "opts": ["Black", "The same as bone", "Bright white", "Light gray like muscle"], "c": 0, "exp": "يظهر ذلك في صورة trachea الموضح عليها البيانات. (ص 19)"},
+{"cat": "mcq", "n": 31, "q": "The part of the digestive tract that ends at the anus is the:", "opts": ["Appendix", "Duodenum", "Rectum", "Pylorus"], "c": 2, "exp": "انظر رسم الأعضاء (organs diagram). (ص 27)"},
+{"cat": "mcq", "n": 32, "q": "The appendix is attached to the:", "opts": ["Gall bladder", "Large intestine", "Stomach", "Small curve of the stomach"], "c": 1, "exp": "موضح عند بداية الأمعاء الغليظة (large intestine). (ص 27)"},
+{"cat": "mcq", "n": 33, "q": "On a female pelvis CT, the order from front to back is:", "opts": ["Bladder, rectum, uterus", "Bladder, uterus, rectum", "Uterus, bladder, rectum", "Rectum, uterus, bladder"], "c": 1, "exp": "الرحم (uterus) يقع في المنتصف. (ص 31)"},
+{"cat": "mcq", "n": 34, "q": "On the liver diagram, which ligament is seen between the right and left lobes?", "opts": ["Cruciate ligament", "Flexor retinaculum", "Falciform ligament", "Inguinal ligament"], "c": 2, "exp": "هذه هي العلامة السطحية (surface landmark)؛ أما التقسيم إلى segments فيستخدم middle hepatic vein. (ص 32)"},
+{"cat": "mcq", "n": 35, "q": "Which is NOT one of the three hepatic veins?", "opts": ["Portal hepatic vein", "Right hepatic vein", "Left hepatic vein", "Middle hepatic vein"], "c": 0, "exp": "الثلاثة هم right و middle و left. (ص 32)"},
+{"cat": "mcq", "n": 36, "q": "Which of these is a value of knowing liver segments?", "opts": ["Choosing detector material", "Measuring lung volume", "Dating bone age", "Targeting tumors for treatment"], "c": 3, "exp": "تساعد في التحضير للأورام واستهدافها (targeting of tumors). (ص 34)"},
+{"cat": "mcq", "n": 37, "q": "For a small, localized liver tumor, segmental anatomy allows:", "opts": ["Cholecystectomy only", "Localized hepatic resection", "Nephrectomy", "Splenectomy"], "c": 1, "exp": "مذكور ضمن فوائد التقسيم (value of segmentation). (ص 34)"},
+{"cat": "mcq", "n": 38, "q": "In the segment diagram, segment IV is subdivided into:", "opts": ["4x and 4y", "4 only, with no parts", "4 and 9", "4a and 4b"], "c": 3, "exp": "4a في الأعلى و 4b في الأسفل. (ص 35)"},
+{"cat": "mcq", "n": 39, "q": "A right-lobe lesion lies next to the right kidney. It is in segment:", "opts": ["VIII", "IV", "VI", "II"], "c": 2, "exp": "القريب من الكلية اليمنى (right kidney) = segment VI. (ص 36)"},
+{"cat": "mcq", "n": 40, "q": "A posterior right-lobe lesion on a high slice with no GB or kidney is in segment:", "opts": ["VII", "V", "III", "IV"], "c": 0, "exp": "الخلفي (posterior) بدون GB أو kidney = VII. (ص 36)"},
+{"cat": "mcq", "n": 41, "q": "In the stomach diagram, the small region where the esophagus enters is the:", "opts": ["Pylorus", "Fundus", "Greater curve", "Cardia"], "c": 3, "exp": "الـ cardia مكتوبة عند فتحة المريء (esophageal opening). (ص 38)"},
+{"cat": "mcq", "n": 42, "q": "The gastric air bubble is normally found in the:", "opts": ["Fundus", "Pylorus", "Cardia", "Lesser curve"], "c": 0, "exp": "الـ fundus هو الجزء العلوي الأقصى. (ص 38)"},
+{"cat": "mcq", "n": 43, "q": "Which part of the pancreas lies between the head and the body?", "opts": ["Fundus", "Neck", "Hilum", "Tail"], "c": 1, "exp": "مكتوب عليه في رسم pancreas. (ص 39)"},
+{"cat": "mcq", "n": 44, "q": "Which pancreatic enzyme is listed together with amylase?", "opts": ["Trypsinogen only", "Lactase", "Lipase", "Pepsin"], "c": 2, "exp": "الشريحة تذكر amylase و lipase و insulin (مع أن insulin في الحقيقة hormone). (ص 39)"},
+{"cat": "mcq", "n": 45, "q": "Duodenal secretions consist of:", "opts": ["Bile salts only", "Urine", "Strong acid only", "Alkaline enzymes and proteins"], "c": 3, "exp": "تساعد على الهضم ومعادلة الحمض (neutralize acid). (ص 39)"},
+{"cat": "mcq", "n": 46, "q": "Bile breaks down fats into:", "opts": ["Glucose", "Fatty acids", "Amino acids", "Nucleic acids"], "c": 1, "exp": "الأحماض الدهنية (fatty acids) يمكن بعد ذلك امتصاصها. (ص 39)"},
+{"cat": "mcq", "n": 47, "q": "The narrow part of the gall bladder leading to the cystic duct is the:", "opts": ["Pylorus", "Body of pancreas", "Neck", "Fundus"], "c": 2, "exp": "مكتوب عليه في رسم gall bladder. (ص 41)"},
+{"cat": "mcq", "n": 48, "q": "The correct path of bile after a meal is:", "opts": ["Gall bladder, cystic duct, CBD, duodenum", "Gall bladder, CBD, cystic duct, stomach", "Gall bladder, ureter, bladder, urethra", "Duodenum, CBD, cystic duct, liver"], "c": 0, "exp": "كما هو موصوف في شريحة gall bladder. (ص 41)"},
+{"cat": "mcq", "n": 49, "q": "Which duct is labeled coming from the liver to meet the cystic duct?", "opts": ["Pancreatic duct", "Ureter", "Thoracic duct", "Common hepatic duct"], "c": 3, "exp": "تتصل بالـ cystic duct لتكوين CBD. (ص 41)"},
+{"cat": "mcq", "n": 50, "q": "Which structure is found in the renal hilum but NOT in the splenic hilum?", "opts": ["Vein", "None of these", "Ureter", "Artery"], "c": 2, "exp": "الـ hilum الخاص بالكلية فقط هو الذي يحتوي على ureter. (ص 43)"},
+{"cat": "mcq", "n": 51, "q": "The normal number of openings through which urine leaves the body is:", "opts": ["One (urethra)", "Two", "Four", "Three"], "c": 0, "exp": "مثانة (bladder) واحدة تُفرغ عن طريق urethra. (ص 43)"},
+{"cat": "mcq", "n": 52, "q": "Oral contrast in the stomach appears on CT as:", "opts": ["Black like air", "Bright white", "Invisible", "Dark like fat"], "c": 1, "exp": "يظهر ذلك في صور contrast. (ص 45)"},
+{"cat": "mcq", "n": 53, "q": "A doctor wants the bowel loops well distended. The patient should:", "opts": ["Get IV contrast only", "Drink fluid or oral contrast", "Do nothing", "Hold the urine only"], "c": 1, "exp": "السوائل أو contrast عن طريق الفم تؤدي إلى تمدد المعدة والأمعاء. (ص 45)"}
+];
+
+const SAVE_KEY='heba_electronics_quiz_v1';
+const OPT={shufQ:false,shufO:false,trQ:false,trO:false};
+const ORDER=ALL_ORDER.filter(k=>ALL.some(q=>q.cat===k));
+const $=id=>document.getElementById(id);
+let curCat='all',questions=[],ans=[],timerSec=0,timerId=null,finished=false,showedUn=false,revFilter='wrong';
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function applyPerm(q,idx){return Object.assign({},q,{opts:idx.map(i=>q.opts[i]),otr:idx.map(i=>q.otr?q.otr[i]:''),c:idx.indexOf(q.c),perm:idx});}
+function shufOpts(q){if(q.cat==='tf')return q;return applyPerm(q,shuf(q.opts.map((_,i)=>i)));}
+function fmt(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return (h?h+':'+p(m):m)+':'+p(x);}
+
+/* ---------- translation toggles ---------- */
+function readOpts(){OPT.shufQ=$('shQ').checked;OPT.shufO=$('shO').checked;OPT.trQ=$('trQ').checked;OPT.trO=$('trO').checked;}
+function applyTr(){
+  OPT.trQ=$('trQ').checked;OPT.trO=$('trO').checked;
+  document.body.dataset.trq=OPT.trQ?'1':'0';
+  document.body.dataset.tro=OPT.trO?'1':'0';
+  $('trBtn').textContent=['🌐 ✕','🌐 س','🌐 س+خ','🌐 خ'][[[0,0],[1,0],[1,1],[0,1]].findIndex(s=>s[0]===+OPT.trQ&&s[1]===+OPT.trO)];
+}
+function cycleTr(){
+  const st=[[0,0],[1,0],[1,1],[0,1]];
+  let i=st.findIndex(s=>s[0]===+$('trQ').checked&&s[1]===+$('trO').checked);
+  const n=st[(i+1)%st.length];
+  $('trQ').checked=!!n[0];$('trO').checked=!!n[1];applyTr();
+}
+
+/* ---------- start screen ---------- */
+function pool(){return ALL.filter(q=>curCat==='all'||q.cat===curCat);}
+function refreshCount(){$('qCount').textContent=pool().length;}
+function selCat(cat,btn){
+  curCat=cat;
+  document.querySelectorAll('#catGroup .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');refreshCount();
+}
+function buildCats(){
+  const g=$('catGroup');g.innerHTML='';
+  const mk=(label,cat,active)=>{
+    const b=document.createElement('button');
+    b.className='filter-btn'+(active?' active':'');
+    b.textContent=label;
+    b.onclick=function(){selCat(cat,b);};
+    g.appendChild(b);
+  };
+  mk('📚 الكل ('+ALL.length+')','all',true);
+  ORDER.forEach(k=>mk(CATS[k]+' ('+ALL.filter(q=>q.cat===k).length+')',k,false));
+}
+
+/* ---------- saved progress ---------- */
+function save(){
+  if(finished||!questions.length)return;
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify({cat:curCat,time:timerSec,ans:ans,items:questions.map(q=>({cat:q.cat,n:q.n,perm:q.perm||null}))}));}catch(e){}
+}
+function loadSave(){
+  try{
+    const s=JSON.parse(localStorage.getItem(SAVE_KEY));
+    if(!s||!Array.isArray(s.items)||!Array.isArray(s.ans)||s.items.length!==s.ans.length||!s.items.length)return null;
+    return s;
+  }catch(e){return null;}
+}
+function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
+function dropSave(){clearSave();refreshResume();}
+function refreshResume(){
+  const s=loadSave(),b=$('resumeBox');
+  const done=s?s.ans.filter(a=>a!==null).length:0;
+  if(!s||!done){b.innerHTML='';return;}
+  b.innerHTML='<div class="resume-box"><span>⏯ عندك اختبار لسه ما خلصش ('+done+' من '+s.items.length+' · '+fmt(s.time||0)+')</span><span><button class="go" onclick="resume()">كمّل</button><button class="no" onclick="dropSave()">ابدأ من جديد</button></span></div>';
+}
+function resume(){
+  const s=loadSave();if(!s){refreshResume();return;}
+  const list=[];
+  for(const it of s.items){
+    const base=ALL.find(q=>q.cat===it.cat&&q.n===it.n);
+    if(!base){dropSave();return;}
+    list.push(it.perm?applyPerm(base,it.perm):base);
+  }
+  questions=list;ans=s.ans.slice();timerSec=s.time||0;finished=false;showedUn=false;
+  enterQuiz();renderCards();
+  ans.forEach((a,i)=>{if(a!==null&&a<questions[i].opts.length)paintAnswer(i);else ans[i]=null;});
+  updateSticky();startTimer();window.scrollTo(0,0);
+}
+
+/* ---------- quiz flow ---------- */
+function buildList(){
+  let p=pool();
+  if(OPT.shufQ)p=shuf(p);
+  if(OPT.shufO)p=p.map(shufOpts);
+  return p.map((q,k)=>({q,k})).sort((a,b)=>{
+    const d=ORDER.indexOf(a.q.cat)-ORDER.indexOf(b.q.cat);
+    return d||a.k-b.k;
+  }).map(x=>x.q);
+}
+function enterQuiz(){
+  applyTr();
+  $('startScreen').style.display='none';
+  $('resultsBox').style.display='none';
+  $('unPanel').style.display='none';
+  $('quizWrapper').style.display='block';
+  $('stickyBar').style.display='block';
+}
+function startQuiz(list){
+  readOpts();
+  questions=Array.isArray(list)?list:buildList();
+  ans=new Array(questions.length).fill(null);
+  timerSec=0;finished=false;showedUn=false;
+  enterQuiz();renderCards();updateSticky();startTimer();save();
+  window.scrollTo(0,0);
+}
+function mkHdr(cat){
+  const d=document.createElement('div');d.className='sec-hdr';d.id='sec-'+cat;
+  d.innerHTML='<div class="line"></div><div class="lbl">'+CATS[cat]+'</div><div class="line r"></div>';
+  return d;
+}
+function renderCards(){
+  const c=$('cardsContainer');c.innerHTML='';
+  let last=null;
+  questions.forEach((q,i)=>{
+    if(q.cat!==last){c.appendChild(mkHdr(q.cat));last=q.cat;}
+    const card=document.createElement('div');
+    card.className='q-card';card.id='card-'+i;
+    card.style.animationDelay=Math.min(i*.018,.5)+'s';
+    const oh=q.opts.map((o,li)=>'<button class="opt" data-orig="'+li+'" data-letter="'+L[li]+'" onclick="checkAns('+i+','+li+')"><span class="otxt">'+esc(o)+(q.otr&&q.otr[li]?'<span class="tr-o">'+esc(q.otr[li])+'</span>':'')+'</span></button>').join('');
+    card.innerHTML='<div class="q-header"><div class="q-num">'+PFX[q.cat]+q.n+'</div><div class="cat-tag">'+CATS[q.cat]+'</div><div class="type-tag">'+TYPELBL[q.cat]+'</div></div>'
+      +(q.fig?'<div class="q-fig"><b>📐 Figure</b>'+esc(q.fig)+'</div>':'')
+      +(q.img?'<img class="q-img" src="'+q.img+'" alt="">':'')
+      +'<div class="q-text">'+esc(q.q)+'</div>'
+      +(q.tr?'<div class="tr-q" dir="rtl">'+esc(q.tr)+'</div>':'')
+      +'<div class="opts" id="opts-'+i+'">'+oh+'</div><div class="q-feedback" id="fb-'+i+'"></div>';
+    c.appendChild(card);
+  });
+  const tabs=$('tabsRow');
+  const cats=ORDER.filter(k=>questions.some(q=>q.cat===k));
+  tabs.innerHTML=cats.length>1?cats.map(k=>'<button class="stab" data-cat="'+k+'" onclick="gotoSec(\''+k+'\')"></button>').join(''):'';
+}
+function paintAnswer(i){
+  const q=questions[i],chosen=ans[i],ok=chosen===q.c;
+  $('opts-'+i).querySelectorAll('.opt').forEach(b=>{
+    b.disabled=true;
+    const k=+b.dataset.orig;
+    if(k===q.c)b.classList.add('correct');
+    else if(k===chosen)b.classList.add('wrong');
+  });
+  const fb=$('fb-'+i);
+  fb.style.display='block';fb.className='q-feedback '+(ok?'correct':'wrong');
+  fb.dir='auto';fb.textContent=(ok?'✅ صح! ':'❌ غلط. ')+q.exp;
+  $('card-'+i).classList.add(ok?'answered-correct':'answered-wrong');
+}
+function checkAns(i,chosen){
+  if(ans[i]!==null||finished)return;
+  ans[i]=chosen;paintAnswer(i);updateSticky();save();
+  if(ans.every(a=>a!==null)){
+    setTimeout(()=>$('submitBtn').scrollIntoView({behavior:'smooth',block:'center'}),400);
+  }
+}
+function counts(){
+  let c=0,w=0;
+  ans.forEach((a,i)=>{if(a===null)return;a===questions[i].c?c++:w++;});
+  return {c,w,a:c+w};
+}
+function setSh(){
+  const h=$('stickyBar').offsetHeight;
+  document.documentElement.style.setProperty('--sh',h+'px');
+  $('quizWrapper').style.paddingTop=(h+10)+'px';
+}
+function updateSticky(){
+  const t=questions.length,k=counts(),left=t-k.a;
+  $('sNum').textContent=k.a+'/'+t+' أجبت';
+  $('sC').textContent='✅ '+k.c;
+  $('sW').textContent='❌ '+k.w;
+  $('sP').textContent='📊 '+(k.a>0?Math.round(k.c/k.a*100):0)+'%';
+  $('sT').textContent='⏱ '+fmt(timerSec);
+  $('sFill').style.width=(t>0?Math.round(k.a/t*100):0)+'%';
+  $('submitBtn').classList.toggle('locked',left>0);
+  $('submitHint').textContent=left>0?'باقي '+left+' سؤال بدون إجابة':'جاهز! ✅ جاوبت على كل الأسئلة';
+  document.querySelectorAll('#tabsRow .stab').forEach(b=>{
+    const cat=b.dataset.cat;
+    let tot=0,done=0;
+    questions.forEach((q,i)=>{if(q.cat===cat){tot++;if(ans[i]!==null)done++;}});
+    b.textContent=SHORT[cat]+' '+done+'/'+tot;
+    b.classList.toggle('warn',showedUn&&done<tot);
+  });
+  setSh();
+}
+function gotoSec(cat){const h=$('sec-'+cat);if(h)h.scrollIntoView({behavior:'smooth',block:'start'});}
+function gotoQ(i){closeMap();const c=$('card-'+i);if(c)c.scrollIntoView({behavior:'smooth',block:'start'});}
+window.addEventListener('scroll',()=>{
+  if($('quizWrapper').style.display!=='block')return;
+  const y=(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sh'))||100)+30;
+  let cur=questions.length?questions[0].cat:null;
+  document.querySelectorAll('.sec-hdr').forEach(h=>{if(h.getBoundingClientRect().top<=y)cur=h.id.slice(4);});
+  document.querySelectorAll('#tabsRow .stab').forEach(b=>b.classList.toggle('active',b.dataset.cat===cur));
+},{passive:true});
+window.addEventListener('resize',()=>{if($('stickyBar').style.display==='block')setSh();});
+
+/* ---------- timer ---------- */
+function startTimer(){
+  stopTimer();
+  timerId=setInterval(()=>{timerSec++;$('sT').textContent='⏱ '+fmt(timerSec);if(timerSec%5===0)save();},1000);
+}
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+
+/* ---------- question map ---------- */
+function buildMap(){
+  let h='<div class="mhead"><strong>🗺 خريطة الأسئلة</strong><button class="hbtn" onclick="closeMap()" aria-label="إغلاق">✕</button></div><div class="mleg"><span>🟩 صح</span><span>🟥 غلط</span><span>⬜ لم يُجاب</span></div>';
+  let last=null;
+  questions.forEach((q,i)=>{
+    if(q.cat!==last){if(last!==null)h+='</div>';h+='<div class="mgrp">'+CATS[q.cat]+'</div><div class="mgrid">';last=q.cat;}
+    const st=ans[i]===null?'':(ans[i]===q.c?' ok':' no');
+    h+='<button class="mcell'+st+'" onclick="gotoQ('+i+')">'+q.n+'</button>';
+  });
+  if(last!==null)h+='</div>';
+  $('mapSheet').innerHTML=h;
+}
+function openMap(){buildMap();$('mapOv').style.display='flex';}
+function closeMap(){$('mapOv').style.display='none';}
+$('mapOv').addEventListener('click',e=>{if(e.target.id==='mapOv')closeMap();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMap();});
+
+/* ---------- results ---------- */
+function showUnanswered(un){
+  showedUn=true;
+  let h='<div class="un-title">⚠️ فاضل '+un.length+' سؤال ما اتجاوبش — اضغط على السؤال للانتقال له</div>';
+  let last=null;
+  un.forEach(i=>{
+    const q=questions[i];
+    if(q.cat!==last){if(last!==null)h+='</div>';h+='<div class="un-grp">'+CATS[q.cat]+'</div><div class="un-chips">';last=q.cat;}
+    h+='<button class="un-chip" onclick="gotoQ('+i+')">'+PFX[q.cat]+q.n+'</button>';
+  });
+  h+='</div><div style="margin-top:14px"><button class="un-chip" onclick="showResults(true)">عرض النتيجة رغم كده ⬅️</button></div>';
+  const p=$('unPanel');
+  p.innerHTML=h;p.style.display='block';
+  p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash');
+  updateSticky();
+  p.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function showResults(force){
+  const un=[];ans.forEach((a,i)=>{if(a===null)un.push(i);});
+  if(un.length&&force!==true){showUnanswered(un);return;}
+  finished=true;stopTimer();clearSave();
+  $('unPanel').style.display='none';
+  const t=questions.length,k=counts(),pct=t?Math.round(k.c/t*100):0;
+  $('rScore').textContent=k.c;
+  $('rTotal').textContent=t;
+  $('rC').textContent=k.c;
+  $('rW').textContent=k.w;
+  $('rP').textContent=pct+'%';
+  $('rT').textContent=fmt(timerSec);
+  $('ringFg').style.strokeDashoffset=402;
+  setTimeout(()=>{$('ringFg').style.strokeDashoffset=402-(402*pct/100);},100);
+  $('rMsg').textContent=pct>=90?'🌟 Excellent! أنت متقن!':pct>=75?'👏 Very Good! مجهود رائع!':pct>=60?'👍 Good! راجع الغلط!':'📚 تحتاج مراجعة — إنت قادر!';
+  const bad=questions.filter((q,i)=>ans[i]!==q.c).length;
+  const rb=$('retryWrongBtn');
+  rb.style.display=bad?'block':'none';
+  rb.textContent=un.length?'🎯 أعد الغلط وغير المجاب':'🎯 أعد الأسئلة الغلط فقط';
+  revFilter=k.w+un.length?'wrong':'all';
+  renderReview();
+  const box=$('resultsBox');
+  box.style.display='block';
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function setRev(f){revFilter=f;renderReview();}
+function renderReview(){
+  let h='<h3>📋 مراجعة الإجابات</h3><div class="rev-filters">'
+    +[['wrong','❌ الغلط'],['right','✅ الصح'],['all','📚 الكل']].map(f=>'<button class="rf'+(revFilter===f[0]?' active':'')+'" onclick="setRev(\''+f[0]+'\')">'+f[1]+'</button>').join('')
+    +'</div>';
+  let n=0;
+  questions.forEach((q,i)=>{
+    const ok=ans[i]===q.c;
+    if(revFilter==='wrong'&&ok)return;
+    if(revFilter==='right'&&!ok)return;
+    n++;
+    h+='<div class="rev-item '+(ok?'right':'wrong')+'"><div class="rt">'+PFX[q.cat]+q.n+': '+esc(q.q)+'</div>'
+      +(ok?'':'<div class="yours">'+(ans[i]===null?'⏭ لم تُجب':'❌ إجابتك: '+esc(q.opts[ans[i]]))+'</div>')
+      +'<div class="right-ans">✅ '+esc(q.opts[q.c])+'</div><div class="exp" dir="auto">'+esc(q.exp)+'</div></div>';
+  });
+  if(!n)h+='<div class="rev-empty">'+(revFilter==='wrong'?'🎉 مفيش إجابات غلط، ممتاز!':'مفيش أسئلة هنا')+'</div>';
+  $('reviewDiv').innerHTML=h;
+}
+function retryWrong(){
+  const list=questions.filter((q,i)=>ans[i]!==q.c);
+  if(list.length)startQuiz(list);
+}
+function goHome(ask){
+  if(ask===true&&!finished&&ans.some(a=>a!==null)){
+    if(!confirm('تحب ترجع للرئيسية؟ تقدمك هيتحفظ وتقدر تكمّل بعدين.'))return;
+    save();
+  }
+  stopTimer();closeMap();
+  $('quizWrapper').style.display='none';
+  $('resultsBox').style.display='none';
+  $('stickyBar').style.display='none';
+  $('startScreen').style.display='block';
+  refreshResume();
+  window.scrollTo(0,0);
+}
+
+window.addEventListener('beforeunload',save);
+$('trQ').addEventListener('change',applyTr);
+$('trO').addEventListener('change',applyTr);
+buildCats();refreshCount();refreshResume();applyTr();
+</script>
+</body>
+</html>
